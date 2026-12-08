@@ -460,7 +460,7 @@ component TabItem inherits Rectangle {
             title := Text {
                 width: 100%;
                 height: 100%;
-                text: root.tab.title != "" ? root.tab.title : root.tab.url != "" ? root.tab.url : root.tab.private ? "無痕分頁" : "新分頁";
+                text: root.tab.title != "" ? root.tab.title : root.tab.url != "" ? root.tab.url : root.tab.private ? "无痕标签页" : "新标签页";
                 font-size: 12px;
                 vertical-alignment: center;
                 overflow: clip;
@@ -589,7 +589,7 @@ component SuggestionRow inherits Rectangle {
         }
 
         if root.item.kind == "bookmark" || root.item.kind == "history" || root.item.kind == "tab": Text {
-            text: root.item.kind == "tab" ? " – 切換到這個分頁" : " – " + root.item.url;
+            text: root.item.kind == "tab" ? " – 切换到这个标签页" : " – " + root.item.url;
             font-size: 14px;
             color: Theme.accent;
             vertical-alignment: center;
@@ -763,7 +763,7 @@ component PasswordRow inherits Rectangle {
             }
 
             Text {
-                text: root.login.username == "" ? "（沒有使用者名稱）" : root.login.username;
+                text: root.login.username == "" ? "（没有用户名）" : root.login.username;
                 overflow: elide;
                 font-size: 12px;
                 color: Theme.dim;
@@ -1207,7 +1207,7 @@ component DevtoolsPane inherits VerticalLayout {
             x: 34px;
             width: max(0px, close-button.x - 4 * 28px - 34px);
             height: parent.height;
-            text: "開發人員工具";
+            text: "开发者工具";
             font-size: 12px;
             color: Theme.dim;
             vertical-alignment: center;
@@ -1288,7 +1288,7 @@ export component AppWindow inherits Window {
     in-out property <int> selected-suggestion: -1;
     in property <[LinkData]> bookmark-items;
     in property <[BarItemData]> bar-items;
-    // The folder pinned to the bookmarks bar's right end (其他書籤), or "" when it is empty.
+    // The folder pinned to the bookmarks bar's right end (其他书签), or "" when it is empty.
     in property <string> other-folder;
     in property <[LinkData]> history-items;
     in property <[LinkData]> top-sites;
@@ -1302,8 +1302,8 @@ export component AppWindow inherits Window {
     in property <string> notice;
     // The notice is about a downloaded update, so it offers to restart into it.
     in property <bool> update-ready;
-    // "搜尋 Google 或輸入網址", or without the engine when it isn't a known one.
-    in property <string> search-hint: "搜尋或輸入網址";
+    // "搜索 Google 或输入网址", or without the engine when it isn't a known one.
+    in property <string> search-hint: "搜索或输入网址";
     in property <SettingsData> settings;
     in property <string> data-dir;
     in property <string> app-version;
@@ -1320,7 +1320,7 @@ export component AppWindow inherits Window {
     // Why the passwords page has nothing to list ("" when it simply has no saved logins).
     in property <string> passwords-message;
 
-    // Where the last update check got to ("已是最新版本", "正在下載 v0.3.0…"), for the settings page.
+    // Where the last update check got to ("已是最新版本", "正在下载 v0.3.0…"), for the settings page.
     in property <string> update-status;
     in property <bool> update-checking;
     // The version downloaded and waiting for a restart, or "".
@@ -1408,7 +1408,7 @@ export component AppWindow inherits Window {
     callback make-default-browser();
     // The update notice's and the settings page's "restart now".
     callback restart-to-update();
-    // The settings page's 檢查更新.
+    // The settings page's 检查更新.
     callback check-update();
     callback save-settings(SettingsData);
     callback dismiss-notice();
@@ -1870,7 +1870,7 @@ export component AppWindow inherits Window {
 
             // ---------------- bookmarks bar ----------------
             // Like Chrome's: chips keep their natural width, the ones past the edge move into the »
-            // menu, and 其他書籤 keeps the right end.
+            // menu, and 其他书签 keeps the right end.
             if !root.fullscreen && root.settings.show-bookmarks-bar && (root.bar-items.length > 0 || root.other-folder != ""): bookmarks-bar := Rectangle {
                 height: 32px;
                 background: Theme.surface;
@@ -2066,7 +2066,7 @@ export component AppWindow inherits Window {
                     if root.update-ready: VerticalLayout {
                         alignment: center;
                         PillButton {
-                            text: "立即重新啟動";
+                            text: "立即重新启动";
                             primary: true;
                             clicked => {
                                 root.restart-to-update();
@@ -2236,7 +2236,7 @@ export component AppWindow inherits Window {
                 if !root.suggestions-open && root.page == Page.web && !root.devtools-open: EmptyText {
                     width: parent.width;
                     height: parent.height;
-                    text: root.loading ? "載入中…" : "";
+                    text: root.loading ? "加载中…" : "";
                     vertical-alignment: center;
                 }
 
@@ -2307,7 +2307,7 @@ export component AppWindow inherits Window {
                     if root.top-sites.length == 0: EmptyText {
                         y: fakebox.y + fakebox.height + 40px;
                         width: parent.width;
-                        text: "常去的網站會出現在這裡。";
+                        text: "常去的网站会出现在这里。";
                     }
 
                     EmptyText {
@@ -2315,7 +2315,7 @@ export component AppWindow inherits Window {
                         y: parent.height - self.height - 16px;
                         width: parent.width - 48px;
                         font-size: 12px;
-                        text: "小提示：分頁上按滑鼠右鍵可釘選、複製、關閉其他等（釘選的分頁不會被釋放），中鍵＝關閉。圖示變淡的分頁已釋放記憶體，點一下會重新載入。";
+                        text: "小提示：标签页上按鼠标右键可固定、复制、关闭其他等（固定的标签页不会被释放），中键＝关闭。图标变淡的标签页已释放内存，点一下会重新加载。";
                     }
                 }
 
@@ -2324,7 +2324,7 @@ export component AppWindow inherits Window {
                     background: Theme.page;
                     PageColumn {
                         PageHeader {
-                            title: "書籤";
+                            title: "书签";
                         }
 
                         Card {
@@ -2332,7 +2332,7 @@ export component AppWindow inherits Window {
                             if root.bookmark-items.length == 0: EmptyText {
                                 y: 32px;
                                 width: parent.width;
-                                text: "還沒有書籤。開啟網頁後按網址列的 ☆ 或 Ctrl+D 加入。";
+                                text: "还没有书签。打开网页后按地址栏的 ☆ 或 Ctrl+D 加入。";
                             }
                             ListView {
                                 y: 8px;
@@ -2376,7 +2376,7 @@ export component AppWindow inherits Window {
 
                                         title-edit := LineEdit {
                                             horizontal-stretch: 2;
-                                            placeholder-text: "名稱";
+                                            placeholder-text: "名称";
                                             text: b.title == b.url ? "" : b.title;
                                             accepted => {
                                                 root.save-bookmark(i, self.text, url-edit.text, folder-edit.text);
@@ -2386,7 +2386,7 @@ export component AppWindow inherits Window {
 
                                         url-edit := LineEdit {
                                             horizontal-stretch: 3;
-                                            placeholder-text: "網址";
+                                            placeholder-text: "网址";
                                             text: b.url;
                                             accepted => {
                                                 root.save-bookmark(i, title-edit.text, self.text, folder-edit.text);
@@ -2397,7 +2397,7 @@ export component AppWindow inherits Window {
                                         // Typing a new name makes a new folder; "/" nests one.
                                         folder-edit := LineEdit {
                                             horizontal-stretch: 2;
-                                            placeholder-text: "資料夾（空白＝書籤列）";
+                                            placeholder-text: "文件夹（空白＝书签栏）";
                                             text: b.detail;
                                             accepted => {
                                                 root.save-bookmark(i, title-edit.text, url-edit.text, self.text);
@@ -2408,7 +2408,7 @@ export component AppWindow inherits Window {
                                         VerticalLayout {
                                             alignment: center;
                                             PillButton {
-                                                text: "儲存";
+                                                text: "保存";
                                                 primary: true;
                                                 clicked => {
                                                     root.save-bookmark(i, title-edit.text, url-edit.text, folder-edit.text);
@@ -2438,10 +2438,10 @@ export component AppWindow inherits Window {
                     background: Theme.page;
                     PageColumn {
                         PageHeader {
-                            title: "歷史紀錄";
+                            title: "历史记录";
                             SearchField {
                                 width: 280px;
-                                placeholder: "搜尋歷史紀錄";
+                                placeholder: "搜索历史记录";
                                 edited(text) => {
                                     root.history-search(text);
                                 }
@@ -2460,7 +2460,7 @@ export component AppWindow inherits Window {
                             if root.history-items.length == 0: EmptyText {
                                 y: 32px;
                                 width: parent.width;
-                                text: "沒有歷史紀錄";
+                                text: "没有历史记录";
                             }
                             ListView {
                                 y: 8px;
@@ -2493,10 +2493,10 @@ export component AppWindow inherits Window {
                     background: Theme.page;
                     PageColumn {
                         PageHeader {
-                            title: "密碼";
+                            title: "密码";
                             SearchField {
                                 width: 280px;
-                                placeholder: "搜尋密碼";
+                                placeholder: "搜索密码";
                                 edited(text) => {
                                     root.password-search(text);
                                 }
@@ -2508,7 +2508,7 @@ export component AppWindow inherits Window {
                             if root.password-items.length == 0: EmptyText {
                                 y: 32px;
                                 width: parent.width;
-                                text: root.passwords-message != "" ? root.passwords-message : "沒有儲存的密碼。登入網站時，LiteBrowser 會詢問是否儲存。";
+                                text: root.passwords-message != "" ? root.passwords-message : "没有保存的密码。登录网站时，LiteBrowser 会询问是否保存。";
                             }
                             ListView {
                                 y: 8px;
@@ -2537,16 +2537,16 @@ export component AppWindow inherits Window {
                         PageColumn {
                             vertical: start;
                             PageHeader {
-                                title: "擴充功能";
+                                title: "扩展程序";
                                 PillButton {
-                                    text: "開啟擴充功能資料夾";
+                                    text: "打开扩展程序文件夹";
                                     clicked => {
                                         root.open-extensions-folder();
                                     }
                                 }
 
                                 PillButton {
-                                    text: "重新載入";
+                                    text: "重新加载";
                                     clicked => {
                                         root.reload-extensions();
                                     }
@@ -2558,7 +2558,7 @@ export component AppWindow inherits Window {
                                     padding: 20px;
                                     spacing: 12px;
                                     Text {
-                                        text: "貼上 Chrome 線上應用程式商店或 Edge 附加元件網站的網址（或擴充功能 ID），按「安裝」即可下載安裝。";
+                                        text: "粘贴 Chrome 在线应用程序商店或 Edge 附加组件网站的网址（或扩展程序 ID），按「安装」即可下载安装。";
                                         wrap: word-wrap;
                                         color: Theme.text;
                                     }
@@ -2577,7 +2577,7 @@ export component AppWindow inherits Window {
                                         VerticalLayout {
                                             alignment: center;
                                             PillButton {
-                                                text: root.extension-installing ? "安裝中…" : "安裝";
+                                                text: root.extension-installing ? "安装中…" : "安装";
                                                 enabled: !root.extension-installing && store-url.text != "";
                                                 primary: true;
                                                 clicked => {
@@ -2588,7 +2588,7 @@ export component AppWindow inherits Window {
                                     }
 
                                     Text {
-                                        text: "或者，把「解壓縮後」的擴充功能資料夾（含 manifest.json）放進擴充功能資料夾，再按「重新載入」。\n例如 uBlock Origin Lite：到 GitHub 下載 uBOLite_x.x.x.chromium.zip，解壓縮成一個資料夾放進去。\n注意：WebView2 不會顯示擴充功能的工具列按鈕，所以需要點按鈕操作的擴充功能（例如密碼管理器）無法使用。";
+                                        text: "或者，把「解压后」的扩展程序文件夹（含 manifest.json）放进扩展程序文件夹，再按「重新加载」。\n例如 uBlock Origin Lite：到 GitHub 下载 uBOLite_x.x.x.chromium.zip，解压成一个文件夹放进去。\n注意：WebView2 不会显示扩展程序的工具栏按钮，所以需要点按钮操作的扩展程序（例如密码管理器）无法使用。";
                                         wrap: word-wrap;
                                         font-size: 12px;
                                         color: Theme.dim;
@@ -2646,9 +2646,9 @@ export component AppWindow inherits Window {
                         PageColumn {
                             vertical: start;
                             PageHeader {
-                                title: "從其他瀏覽器匯入";
+                                title: "从其他浏览器导入";
                                 PillButton {
-                                    text: "重新偵測";
+                                    text: "重新检测";
                                     clicked => {
                                         root.refresh-import();
                                     }
@@ -2656,7 +2656,7 @@ export component AppWindow inherits Window {
                             }
 
                             SectionTitle {
-                                text: "書籤與歷史紀錄";
+                                text: "书签与历史记录";
                             }
 
                             Card {
@@ -2664,13 +2664,13 @@ export component AppWindow inherits Window {
                                     padding: 20px;
                                     spacing: 10px;
                                     Text {
-                                        text: "直接讀取瀏覽器的檔案，不需要你先匯出任何東西。\n請先關閉要匯入的瀏覽器（檔案被鎖住就讀不到），再勾選設定檔：";
+                                        text: "直接读取浏览器的文件，不需要你先导出任何东西。\n请先关闭要导入的浏览器（文件被锁住就读不到），再勾选配置文件：";
                                         wrap: word-wrap;
                                         color: Theme.text;
                                     }
 
                                     if root.import-profiles.length == 0: Text {
-                                        text: "找不到已安裝的 Chrome、Edge、Brave 或 Firefox 設定檔。";
+                                        text: "找不到已安装的 Chrome、Edge、Brave 或 Firefox 配置文件。";
                                         color: Theme.dim;
                                     }
 
@@ -2687,12 +2687,12 @@ export component AppWindow inherits Window {
                                         padding-top: 4px;
                                         alignment: start;
                                         import-bookmarks := CheckBox {
-                                            text: "書籤";
+                                            text: "书签";
                                             checked: true;
                                         }
 
                                         import-history := CheckBox {
-                                            text: "歷史紀錄";
+                                            text: "历史记录";
                                             checked: true;
                                         }
                                     }
@@ -2700,7 +2700,7 @@ export component AppWindow inherits Window {
                                     HorizontalLayout {
                                         alignment: start;
                                         PillButton {
-                                            text: "匯入勾選的設定檔";
+                                            text: "导入勾选的配置文件";
                                             primary: true;
                                             clicked => {
                                                 root.import-run(import-bookmarks.checked, import-history.checked);
@@ -2711,7 +2711,7 @@ export component AppWindow inherits Window {
                             }
 
                             SectionTitle {
-                                text: "密碼";
+                                text: "密码";
                             }
 
                             Card {
@@ -2719,7 +2719,7 @@ export component AppWindow inherits Window {
                                     padding: 20px;
                                     spacing: 10px;
                                     Text {
-                                        text: "只有「密碼」需要你先匯出 CSV，書籤和歷史不用。\n密碼在各瀏覽器裡是加密的，而且 Chrome 新版的 app-bound 加密本來就讀不出來；直接去解別人的密碼庫，寫出來的程式和竊密軟體沒兩樣，所以改走官方匯出。\n做法：在原瀏覽器的密碼設定選「匯出密碼」（會要求你驗證身分）存成 CSV，再按下面的按鈕選擇，然後重新啟動一次 LiteBrowser。";
+                                        text: "只有「密码」需要你先导出 CSV，书签和历史不用。\n密码在各浏览器里是加密的，而且 Chrome 新版的 app-bound 加密本来就读不出来；直接去解别人的密码库，写出来的程序和窃密软件没两样，所以改走官方导出。\n做法：在原浏览器的密码设置选「导出密码」（会要求你验证身份）存成 CSV，再点击下方按钮选择，然后重新启动一次 LiteBrowser。";
                                         wrap: word-wrap;
                                         color: Theme.dim;
                                     }
@@ -2727,7 +2727,7 @@ export component AppWindow inherits Window {
                                     HorizontalLayout {
                                         alignment: start;
                                         PillButton {
-                                            text: "選擇密碼 CSV 檔…";
+                                            text: "选择密码 CSV 文件…";
                                             clicked => {
                                                 root.import-passwords-csv();
                                             }
@@ -2800,22 +2800,22 @@ export component AppWindow inherits Window {
                         PageColumn {
                             vertical: start;
                             PageHeader {
-                                title: "設定";
+                                title: "设置";
                             }
 
                             SectionTitle {
-                                text: "預設瀏覽器";
+                                text: "默认浏览器";
                             }
 
                             Card {
                                 VerticalLayout {
                                     SettingRow {
-                                        label: root.default-browser ? "LiteBrowser 是預設瀏覽器" : "設成預設瀏覽器";
+                                        label: root.default-browser ? "LiteBrowser 是默认浏览器" : "设成默认浏览器";
                                         sub: root.default-browser
-                                            ? "其他程式裡的連結會在這裡開啟"
-                                            : "按下後在 Windows 設定裡選 LiteBrowser，其他程式裡的連結就會在這裡開啟";
+                                            ? "其他程序里的链接会在这里打开"
+                                            : "点击后在 Windows 设置里选 LiteBrowser，其他程序里的链接就会在这里打开";
                                         if !root.default-browser: PillButton {
-                                            text: "設為預設";
+                                            text: "设为默认";
                                             clicked => {
                                                 root.make-default-browser();
                                             }
@@ -2825,14 +2825,14 @@ export component AppWindow inherits Window {
                             }
 
                             SectionTitle {
-                                text: "外觀";
+                                text: "外观";
                             }
 
                             Card {
                                 VerticalLayout {
                                     SettingRow {
                                         label: "深色模式";
-                                        sub: "瀏覽器介面變成深色；有深色版面的網站也會跟著換";
+                                        sub: "浏览器界面变成深色；有深色版面的网站也会跟着换";
                                         dark-toggle := Toggle {
                                             checked: root.settings.dark-mode;
                                             toggled => {
@@ -2844,14 +2844,14 @@ export component AppWindow inherits Window {
                             }
 
                             SectionTitle {
-                                text: "記憶體";
+                                text: "内存";
                             }
 
                             Card {
                                 VerticalLayout {
                                     SettingRow {
-                                        label: "同時保留網頁的分頁數";
-                                        sub: "含目前分頁；其餘的背景分頁會被釋放，點回去時重新載入";
+                                        label: "同时保留网页的标签页数";
+                                        sub: "含目前标签页；其余的后台标签页会被释放，点回去时重新加载";
                                         live := SpinBox {
                                             width: 120px;
                                             minimum: 1;
@@ -2866,8 +2866,8 @@ export component AppWindow inherits Window {
                                     Divider { }
 
                                     SettingRow {
-                                        label: "背景分頁凍結時間（秒）";
-                                        sub: "凍結的分頁停止執行，但網頁留在記憶體裡";
+                                        label: "后台标签页冻结时间（秒）";
+                                        sub: "冻结的标签页停止运行，但网页留在内存里";
                                         suspend := SpinBox {
                                             width: 120px;
                                             minimum: 5;
@@ -2883,7 +2883,7 @@ export component AppWindow inherits Window {
                                     Divider { }
 
                                     SettingRow {
-                                        label: "背景分頁釋放時間（分鐘）";
+                                        label: "后台标签页释放时间（分钟）";
                                         discard := SpinBox {
                                             width: 120px;
                                             minimum: 1;
@@ -2898,8 +2898,8 @@ export component AppWindow inherits Window {
                                     Divider { }
 
                                     SettingRow {
-                                        label: "記憶體上限（MB）";
-                                        sub: "超過時先釋放最佔記憶體的分頁";
+                                        label: "内存上限（MB）";
+                                        sub: "超过时先释放最占内存的标签页";
                                         budget := SpinBox {
                                             width: 120px;
                                             minimum: 100;
@@ -2915,13 +2915,13 @@ export component AppWindow inherits Window {
                             }
 
                             SectionTitle {
-                                text: "瀏覽";
+                                text: "浏览";
                             }
 
                             Card {
                                 VerticalLayout {
                                     SettingRow {
-                                        label: "顯示書籤列";
+                                        label: "显示书签栏";
                                         bar := Toggle {
                                             checked: root.settings.show-bookmarks-bar;
                                             toggled => {
@@ -2933,7 +2933,7 @@ export component AppWindow inherits Window {
                                     Divider { }
 
                                     SettingRow {
-                                        label: "啟動時恢復上次的分頁";
+                                        label: "启动时恢复上次的标签页";
                                         restore := Toggle {
                                             checked: root.settings.restore-session;
                                             toggled => {
@@ -2945,12 +2945,12 @@ export component AppWindow inherits Window {
                                     Divider { }
 
                                     SettingRow {
-                                        label: "封鎖廣告與追蹤網域";
-                                        sub: "內建清單之外，可在 blocklist.txt 每行加一個網域；存檔後重新啟動生效";
+                                        label: "拦截广告与跟踪域名";
+                                        sub: "内置列表之外，可在 blocklist.txt 每行加一个域名；保存后重新启动生效";
                                         HorizontalLayout {
                                             spacing: 16px;
                                             PillButton {
-                                                text: "編輯清單";
+                                                text: "编辑列表";
                                                 clicked => {
                                                     root.edit-blocklist();
                                                 }
@@ -2972,8 +2972,8 @@ export component AppWindow inherits Window {
                                     Divider { }
 
                                     SettingRow {
-                                        label: "搜尋網址";
-                                        sub: "{} 會換成搜尋文字；按 Enter 儲存";
+                                        label: "搜索网址";
+                                        sub: "{} 会换成搜索文本；按 Enter 保存";
                                         search := LineEdit {
                                             width: 300px;
                                             text: root.settings.search-url;
@@ -2986,18 +2986,18 @@ export component AppWindow inherits Window {
                             }
 
                             SectionTitle {
-                                text: "MCP 服務（讓 LLM 操作瀏覽器）";
+                                text: "MCP 服务（让 LLM 操作浏览器）";
                             }
 
                             Card {
                                 VerticalLayout {
                                     SettingRow {
-                                        label: "開啟 MCP 服務";
+                                        label: "打开 MCP 服务";
                                         sub: root.mcp-url != ""
-                                            ? "Claude 等 LLM 用下面的網址連進來操作這個瀏覽器。網址每次啟動都會換，也會寫進資料夾的 mcp-url.txt"
+                                            ? "Claude 等 LLM 用下面的网址连进来操作这个浏览器。网址每次启动都会换，也会写进文件夹的 mcp-url.txt"
                                             : root.settings.mcp-enabled
-                                            ? "讓 Claude 等 LLM 操作這個瀏覽器。會在下次啟動時開啟。"
-                                            : "讓 Claude 等 LLM 操作這個瀏覽器；重新啟動後生效";
+                                            ? "让 Claude 等 LLM 操作这个浏览器。会在下次启动时打开。"
+                                            : "让 Claude 等 LLM 操作这个浏览器；重新启动后生效";
                                         mcp := Toggle {
                                             checked: root.settings.mcp-enabled;
                                             toggled => {
@@ -3023,7 +3023,7 @@ export component AppWindow inherits Window {
                                             VerticalLayout {
                                                 alignment: center;
                                                 PillButton {
-                                                    text: "複製網址";
+                                                    text: "复制网址";
                                                     clicked => {
                                                         mcp-url-field.select-all();
                                                         mcp-url-field.copy();
@@ -3038,10 +3038,10 @@ export component AppWindow inherits Window {
                                     // Listening beyond this machine hands the browser, logged-in sites
                                     // included, to whoever has the URL, so the row says so in plain words.
                                     SettingRow {
-                                        label: "MCP 位址與連接埠";
+                                        label: "MCP 地址与端口";
                                         sub: root.settings.mcp-host == "127.0.0.1" || root.settings.mcp-host == "::1"
-                                            ? "127.0.0.1＝只有這台電腦能連；0.0.0.0＝其他電腦也能連。連接埠 0＝自動選。位址按 Enter 儲存；重新啟動後生效"
-                                            : "注意：其他電腦也能連（Windows 防火牆會先詢問是否允許），拿到網址的人都能操作這個瀏覽器，包括已登入的網站。連接埠 0＝自動選；重新啟動後生效";
+                                            ? "127.0.0.1＝只有这台电脑能连；0.0.0.0＝其他电脑也能连。端口 0＝自动选。地址按 Enter 保存；重新启动后生效"
+                                            : "注意：其他电脑也能连（Windows 防火墙会先询问是否允许），拿到网址的人都能操作这个浏览器，包括已登录的网站。端口 0＝自动选；重新启动后生效";
                                         HorizontalLayout {
                                             spacing: 8px;
                                             mcp-host := LineEdit {
@@ -3069,14 +3069,14 @@ export component AppWindow inherits Window {
                             }
 
                             SectionTitle {
-                                text: "系統";
+                                text: "系统";
                             }
 
                             Card {
                                 VerticalLayout {
                                     SettingRow {
                                         label: "停用 GPU";
-                                        sub: "VDI 沒有顯示卡時建議開啟；重新啟動後生效";
+                                        sub: "VDI 没有显卡时建议打开；重新启动后生效";
                                         gpu := Toggle {
                                             checked: root.settings.disable-gpu;
                                             toggled => {
@@ -3088,12 +3088,12 @@ export component AppWindow inherits Window {
                                     Divider { }
 
                                     SettingRow {
-                                        label: "開發人員工具的位置";
-                                        sub: "也可以用開發人員工具上方的按鈕切換";
+                                        label: "开发者工具的位置";
+                                        sub: "也可以用开发者工具上方的按钮切换";
                                         HorizontalLayout {
                                             spacing: 8px;
                                             PillButton {
-                                                text: "左側";
+                                                text: "左侧";
                                                 primary: settings-page.devtools-dock == DockSide.left;
                                                 clicked => {
                                                     settings-page.set-devtools-dock(DockSide.left);
@@ -3109,7 +3109,7 @@ export component AppWindow inherits Window {
                                             }
 
                                             PillButton {
-                                                text: "右側";
+                                                text: "右侧";
                                                 primary: settings-page.devtools-dock == DockSide.right;
                                                 clicked => {
                                                     settings-page.set-devtools-dock(DockSide.right);
@@ -3127,8 +3127,8 @@ export component AppWindow inherits Window {
                             Card {
                                 VerticalLayout {
                                     SettingRow {
-                                        label: "自動更新";
-                                        sub: "啟動時到 GitHub 檢查新版，有的話在背景下載，重新啟動後換上";
+                                        label: "自动更新";
+                                        sub: "启动时到 GitHub 检查新版，有的话在后台下载，重新启动后换上";
                                         auto-update := Toggle {
                                             checked: root.settings.auto-update;
                                             toggled => {
@@ -3143,14 +3143,14 @@ export component AppWindow inherits Window {
                                         label: "目前版本 " + root.app-version;
                                         sub: root.update-status;
                                         if root.update-downloaded == "": PillButton {
-                                            text: root.update-checking ? "檢查中…" : "檢查更新";
+                                            text: root.update-checking ? "检查中…" : "检查更新";
                                             enabled: !root.update-checking;
                                             clicked => {
                                                 root.check-update();
                                             }
                                         }
                                         if root.update-downloaded != "": PillButton {
-                                            text: "立即重新啟動";
+                                            text: "立即重新启动";
                                             primary: true;
                                             clicked => {
                                                 root.restart-to-update();
@@ -3161,14 +3161,14 @@ export component AppWindow inherits Window {
                             }
 
                             SectionTitle {
-                                text: "資料";
+                                text: "数据";
                             }
 
                             Card {
                                 VerticalLayout {
                                     SettingRow {
-                                        label: "密碼";
-                                        sub: "查看 LiteBrowser 儲存的帳號與密碼";
+                                        label: "密码";
+                                        sub: "查看 LiteBrowser 保存的账号与密码";
                                         PillButton {
                                             text: "查看…";
                                             clicked => {
@@ -3180,10 +3180,10 @@ export component AppWindow inherits Window {
                                     Divider { }
 
                                     SettingRow {
-                                        label: "從其他瀏覽器匯入";
-                                        sub: "Chrome、Edge、Brave、Firefox 的書籤、歷史紀錄與密碼";
+                                        label: "从其他浏览器导入";
+                                        sub: "Chrome、Edge、Brave、Firefox 的书签、历史记录与密码";
                                         PillButton {
-                                            text: "匯入…";
+                                            text: "导入…";
                                             clicked => {
                                                 root.show-page(Page.import);
                                             }
@@ -3193,10 +3193,10 @@ export component AppWindow inherits Window {
                                     Divider { }
 
                                     SettingRow {
-                                        label: "資料夾";
-                                        sub: root.data-dir + "\n書籤、歷史紀錄、Cookie 與儲存的密碼都在這裡";
+                                        label: "文件夹";
+                                        sub: root.data-dir + "\n书签、历史记录、Cookie 与保存的密码都在这里";
                                         PillButton {
-                                            text: "開啟資料夾";
+                                            text: "打开文件夹";
                                             clicked => {
                                                 root.open-data-folder();
                                             }
@@ -3208,12 +3208,12 @@ export component AppWindow inherits Window {
                                     // Raised while chasing a problem, then put back: the higher
                                     // levels fill the file fast.
                                     SettingRow {
-                                        label: "執行紀錄的詳細程度";
+                                        label: "运行日志的详细程度";
                                         sub: settings-page.log-level == 0
-                                            ? "一般：啟動、分頁、錯誤。回報問題時附上 litebrowser.log"
+                                            ? "一般：启动、标签页、错误。反馈问题时附上 litebrowser.log"
                                             : settings-page.log-level == 1
-                                            ? "詳細：再加上每個操作、網頁的錯誤訊息與被封鎖的請求。查完問題請調回一般"
-                                            : "最詳細：所有事件（含輸入的網址，無痕分頁除外）、每 2 秒的記憶體、視窗訊息。檔案長得很快，查完問題請調回一般";
+                                            ? "详细：再加上每个操作、网页的错误消息与被拦截的请求。查完问题请调回一般"
+                                            : "最详细：所有事件（含输入的网址，无痕标签页除外）、每 2 秒的内存、窗口消息。文件长得很快，查完问题请调回一般";
                                         HorizontalLayout {
                                             spacing: 8px;
                                             PillButton {
@@ -3225,7 +3225,7 @@ export component AppWindow inherits Window {
                                             }
 
                                             PillButton {
-                                                text: "詳細";
+                                                text: "详细";
                                                 primary: settings-page.log-level == 1;
                                                 clicked => {
                                                     settings-page.set-log-level(1);
@@ -3233,7 +3233,7 @@ export component AppWindow inherits Window {
                                             }
 
                                             PillButton {
-                                                text: "最詳細";
+                                                text: "最详细";
                                                 primary: settings-page.log-level == 2;
                                                 clicked => {
                                                     settings-page.set-log-level(2);
@@ -3245,7 +3245,7 @@ export component AppWindow inherits Window {
                                             }
 
                                             PillButton {
-                                                text: "開啟紀錄檔";
+                                                text: "打开日志文件";
                                                 clicked => {
                                                     root.open-log-file();
                                                 }
@@ -3512,7 +3512,7 @@ export component BookmarkEditor inherits Window {
     callback cancel();
     callback remove();
 
-    title: "編輯書籤";
+    title: "编辑书签";
     no-frame: true;
     width: 440px;
     background: Theme.surface;
@@ -3555,7 +3555,7 @@ export component BookmarkEditor inherits Window {
             spacing: 14px;
 
             Text {
-                text: "編輯書籤";
+                text: "编辑书签";
                 font-size: 16px;
                 font-weight: 600;
                 color: Theme.text;
@@ -3565,7 +3565,7 @@ export component BookmarkEditor inherits Window {
                 spacing: 8px;
                 Row {
                     Text {
-                        text: "名稱";
+                        text: "名称";
                         vertical-alignment: center;
                         color: Theme.dim;
                     }
@@ -3578,7 +3578,7 @@ export component BookmarkEditor inherits Window {
                 }
                 Row {
                     Text {
-                        text: "網址";
+                        text: "网址";
                         vertical-alignment: center;
                         color: Theme.dim;
                     }
@@ -3591,14 +3591,14 @@ export component BookmarkEditor inherits Window {
                 }
                 Row {
                     Text {
-                        text: "資料夾";
+                        text: "文件夹";
                         vertical-alignment: center;
                         color: Theme.dim;
                     }
                     // Typing a new name makes a new folder; "/" nests one, as on the bookmarks page.
                     LineEdit {
                         text <=> root.folder-text;
-                        placeholder-text: "空白＝書籤列";
+                        placeholder-text: "空白＝书签栏";
                         accepted => {
                             root.save();
                         }
@@ -3609,7 +3609,7 @@ export component BookmarkEditor inherits Window {
             HorizontalLayout {
                 spacing: 8px;
                 PillButton {
-                    text: "刪除";
+                    text: "删除";
                     clicked => {
                         root.remove();
                     }
@@ -3624,7 +3624,7 @@ export component BookmarkEditor inherits Window {
                     }
                 }
                 PillButton {
-                    text: "儲存";
+                    text: "保存";
                     primary: true;
                     enabled: root.url-text != "";
                     clicked => {

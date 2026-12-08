@@ -62,7 +62,7 @@ impl Blocklist {
         } else {
             let _ = std::fs::write(
                 path,
-                "# 每行一個要封鎖的網域，例如：\n# ads.example.com\n# 也接受 hosts 檔格式：0.0.0.0 ads.example.com\n",
+                "# 每行一个要拦截的域名，例如：\n# ads.example.com\n# 也接受 hosts 文件格式：0.0.0.0 ads.example.com\n",
             );
         }
         list
