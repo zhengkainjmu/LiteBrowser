@@ -39,12 +39,12 @@ const WEBVIEW2_DOWNLOAD: &str = "https://go.microsoft.com/fwlink/p/?LinkId=21247
 /// Internal pages are tabs whose URL names the page, so they open, switch and close like any other
 /// tab (Chrome's chrome:// pages): page, URL, tab title.
 const INTERNAL_PAGES: [(Page, &str, &str); 6] = [
-    (Page::Bookmarks, "litebrowser://bookmarks", "書籤"),
-    (Page::History, "litebrowser://history", "歷史紀錄"),
-    (Page::Extensions, "litebrowser://extensions", "擴充功能"),
-    (Page::Settings, "litebrowser://settings", "設定"),
-    (Page::Import, "litebrowser://import", "從其他瀏覽器匯入"),
-    (Page::Passwords, "litebrowser://passwords", "密碼"),
+    (Page::Bookmarks, "litebrowser://bookmarks", "书签"),
+    (Page::History, "litebrowser://history", "历史记录"),
+    (Page::Extensions, "litebrowser://extensions", "扩展程序"),
+    (Page::Settings, "litebrowser://settings", "设置"),
+    (Page::Import, "litebrowser://import", "从其他浏览器导入"),
+    (Page::Passwords, "litebrowser://passwords", "密码"),
 ];
 
 /// The config's dock side as the UI names it, and back.
@@ -72,7 +72,7 @@ fn page_of(url: &str) -> Page {
     INTERNAL_PAGES.iter().find(|p| p.1 == url).map_or(Page::Web, |p| p.0)
 }
 
-const NO_EXTENSION_PROFILE: &str = "擴充功能還不能用：WebView2 尚未就緒，或 WebView2 Runtime 版本太舊。請稍候再試。";
+const NO_EXTENSION_PROFILE: &str = "扩展程序还不能用：WebView2 尚未就绪，或 WebView2 Runtime 版本太旧。请稍候再试。";
 
 // ---------------------------------------------------------------------------------------------
 // Event queue
@@ -159,9 +159,9 @@ pub enum UiEvent {
     OpenLogFile,
     EditBlocklist,
     MakeDefaultBrowser,
-    /// The notice's or the settings page's 立即重新啟動 after an update was downloaded.
+    /// The notice's or the settings page's 立即重新启动 after an update was downloaded.
     RestartToUpdate,
-    /// The settings page's 檢查更新.
+    /// The settings page's 检查更新.
     CheckUpdate,
     SaveSettings(SettingsData),
     DismissNotice,
@@ -297,7 +297,7 @@ pub fn run() {
     };
     wire_callbacks(&ui);
     // Alt+F4, or "close window" from the taskbar or Task Manager. Our own ways out (the close
-    // button, 結束, the last tab) log themselves in `App::quit`.
+    // button, 结束, the last tab) log themselves in `App::quit`.
     ui.window().on_close_requested(|| {
         log!("quitting: the window was closed by the system (Alt+F4, taskbar or Task Manager)");
         slint::CloseRequestResponse::HideWindow
@@ -531,12 +531,12 @@ fn mcp_dispatch(call: mcp::Call) -> Result<serde_json::Value, String> {
             Err(_) => false,
         });
         if !answered {
-            let _ = tx.send(Err("瀏覽器尚未就緒".into()));
+            let _ = tx.send(Err("浏览器尚未就绪".into()));
         }
     })
-    .map_err(|e| format!("無法送到瀏覽器：{e}"))?;
+    .map_err(|e| format!("无法送到浏览器：{e}"))?;
     // Long enough for a page to load and a script to run, short enough not to hang the model.
-    rx.recv_timeout(Duration::from_secs(30)).map_err(|_| "瀏覽器沒有在時間內回應".to_string())?
+    rx.recv_timeout(Duration::from_secs(30)).map_err(|_| "浏览器没有在时间内回应".to_string())?
 }
 
 /// An event as the log shows it: in full, or only its name when its fields are typed text or
@@ -886,7 +886,7 @@ impl App {
             Event::ExtensionDownloaded(result) => self.on_extension_downloaded(result),
             Event::ExtensionChanged(result) => {
                 if let Err(e) = result {
-                    self.ui.set_extensions_message(format!("操作失敗：{e}").into());
+                    self.ui.set_extensions_message(format!("操作失败：{e}").into());
                 }
                 self.request_extension_list();
             }
@@ -945,7 +945,7 @@ impl App {
                 log!("WebView2 environment failed: {e}");
                 self.ui.set_notice(
                     format!(
-                        "無法啟動 Microsoft Edge WebView2：{e}\n請確認已安裝 WebView2 Runtime（{WEBVIEW2_DOWNLOAD}），然後重新開啟 LiteBrowser。"
+                        "无法启动 Microsoft Edge WebView2：{e}\n请确认已安装 WebView2 Runtime（{WEBVIEW2_DOWNLOAD}），然后重新打开 LiteBrowser。"
                     )
                     .into(),
                 );
@@ -1148,7 +1148,7 @@ impl App {
                     Ok(()) => log!("registered as a browser; opened Windows' Default apps"),
                     Err(e) => {
                         log!("cannot register as a browser: {e}");
-                        self.set_status("無法向 Windows 登記為瀏覽器");
+                        self.set_status("无法向 Windows 登记为浏览器");
                     }
                 }
             }
@@ -1216,7 +1216,7 @@ impl App {
                 let idx = self.insert_tab(count, String::new(), String::new(), None);
                 self.tabs[idx].private = true;
                 self.activate(idx);
-                self.set_status("無痕分頁：不會留下 Cookie、歷史紀錄或快取");
+                self.set_status("无痕标签页：不会留下 Cookie、历史记录或缓存");
             }
             Shortcut::CloseTab => self.close_tab(self.active),
             Shortcut::ReopenClosedTab => {
@@ -1240,7 +1240,7 @@ impl App {
                 if storage::is_recordable(&tab.url) {
                     let added = self.bookmarks.toggle(&tab.url.clone(), &tab.title.clone());
                     self.bookmarks.save_if_dirty();
-                    self.set_status(if added { "已加入書籤" } else { "已移除書籤" });
+                    self.set_status(if added { "已加入书签" } else { "已移除书签" });
                     self.refresh_bookmarks();
                     self.refresh_toolbar();
                 }
@@ -1255,9 +1255,9 @@ impl App {
                     match self.last_download.as_deref().and_then(Path::parent) {
                         Some(dir) => {
                             win::shell_open(dir);
-                            self.set_status("這個分頁不能顯示下載清單，已開啟下載資料夾");
+                            self.set_status("这个标签页不能显示下载列表，已打开下载文件夹");
                         }
-                        None => self.set_status("下載清單要在網頁分頁中開啟"),
+                        None => self.set_status("下载列表要在网页标签页中打开"),
                     }
                 }
             }
@@ -1548,7 +1548,7 @@ impl App {
             if let Some(req) = pending.borrow_mut().take() {
                 req.complete_handled();
             }
-            self.set_status(&format!("無法建立網頁：{e}"));
+            self.set_status(&format!("无法创建网页：{e}"));
         }
     }
 
@@ -1578,7 +1578,7 @@ impl App {
                 WebView::attach(controller, &env, id, blocklist).map_err(|e| e.message().to_string())
             }
             (Err(e), _) => Err(e),
-            (Ok(_), None) => Err("WebView2 環境已關閉".into()),
+            (Ok(_), None) => Err("WebView2 环境已关闭".into()),
         };
         match attached {
             Ok(view) => {
@@ -1623,7 +1623,7 @@ impl App {
                 if let Some(req) = new_window {
                     req.complete_handled();
                 }
-                self.set_status(&format!("無法建立網頁：{e}"));
+                self.set_status(&format!("无法创建网页：{e}"));
             }
         }
         self.refresh_all();
@@ -1934,7 +1934,7 @@ impl App {
                 log!("tab {id}: page renderer gone; {}", if is_active { "reloading" } else { "discarded" });
                 self.tabs[idx].drop_view();
                 if is_active {
-                    self.set_status("分頁的網頁程序結束了，已重新載入");
+                    self.set_status("标签页的网页进程结束了，已重新加载");
                     self.ensure_view(idx);
                 }
                 self.refresh_all();
@@ -2056,11 +2056,11 @@ impl App {
         let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
         match state {
             DownloadState::Completed => {
-                self.set_status(&format!("已下載 {name}"));
+                self.set_status(&format!("已下载 {name}"));
                 self.last_download = Some(path);
                 self.ui.set_download_done(true);
             }
-            DownloadState::Interrupted => self.set_status(&format!("下載失敗：{name}")),
+            DownloadState::Interrupted => self.set_status(&format!("下载失败：{name}")),
             DownloadState::InProgress | DownloadState::Canceled => {}
         }
         self.ui.set_downloads_visible(true);
@@ -2084,7 +2084,7 @@ impl App {
         self.extensions_synced = false;
         self.extension_host = None;
         self.extension_host_creating = false;
-        self.set_status("WebView2 已重新啟動");
+        self.set_status("WebView2 已重新启动");
         self.create_environment();
     }
 
@@ -2245,9 +2245,9 @@ impl App {
             || old.mcp_host != self.cfg.mcp_host
             || old.mcp_port != self.cfg.mcp_port;
         self.set_status(match (saved.is_ok(), needs_restart) {
-            (false, _) => "設定無法寫入檔案",
-            (true, true) => "設定已儲存；GPU／廣告封鎖／MCP 的變更在重新啟動後生效",
-            (true, false) => "設定已儲存",
+            (false, _) => "设置无法写入文件",
+            (true, true) => "设置已保存；GPU／广告拦截／MCP 的变更在重新启动后生效",
+            (true, false) => "设置已保存",
         });
         self.apply_policy(None);
     }
@@ -2288,7 +2288,7 @@ impl App {
             }
             Err(e) => {
                 log!("extension host WebView failed: {e}");
-                self.ui.set_extensions_message(format!("無法讀取擴充功能：{e}").into());
+                self.ui.set_extensions_message(format!("无法读取扩展程序：{e}").into());
             }
         }
     }
@@ -2319,7 +2319,7 @@ impl App {
         }
         if force {
             self.ui.set_extensions_message(
-                if started == 0 { "擴充功能資料夾裡沒有可安裝的擴充功能（需要含 manifest.json 的資料夾）。" } else { "安裝中…" }.into(),
+                if started == 0 { "扩展程序文件夹里没有可安装的扩展程序（需要含 manifest.json 的文件夹）。" } else { "安装中…" }.into(),
             );
             if started == 0 {
                 self.request_extension_list();
@@ -2331,13 +2331,13 @@ impl App {
         match result {
             Ok(info) => {
                 log!("extension installed: {} ({})", info.name, info.id);
-                self.ui.set_extensions_message(format!("已安裝「{}」，重新整理網頁後生效。", info.name).into());
+                self.ui.set_extensions_message(format!("已安装「{}」，刷新网页后生效。", info.name).into());
                 self.installed_extensions.insert(folder, info.id);
             }
             Err(e) => {
                 log!("extension {folder} failed: {e}");
-                self.ui.set_extensions_message(format!("「{folder}」安裝失敗：{e}").into());
-                // Remember the failure too so it is not retried on every start; "重新載入" retries.
+                self.ui.set_extensions_message(format!("「{folder}」安装失败：{e}").into());
+                // Remember the failure too so it is not retried on every start; "重新加载" retries.
                 self.installed_extensions.insert(folder, String::new());
             }
         }
@@ -2366,7 +2366,7 @@ impl App {
         match result {
             Ok(list) => {
                 if list.is_empty() && self.ui.get_extensions_message().is_empty() {
-                    self.ui.set_extensions_message("目前沒有安裝擴充功能。".into());
+                    self.ui.set_extensions_message("目前没有安装扩展程序。".into());
                 }
                 self.models.extensions.set_vec(
                     list.into_iter()
@@ -2374,7 +2374,7 @@ impl App {
                         .collect::<Vec<_>>(),
                 );
             }
-            Err(e) => self.ui.set_extensions_message(format!("無法讀取擴充功能：{e}").into()),
+            Err(e) => self.ui.set_extensions_message(format!("无法读取扩展程序：{e}").into()),
         }
     }
 
@@ -2385,8 +2385,8 @@ impl App {
         }
         let Some((id, stores)) = crx::parse_store_url(input) else {
             self.ui.set_extensions_message(
-                "看不出擴充功能 ID。請貼上商店頁面的網址，例如 https://chromewebstore.google.com/detail/名稱/擴充功能ID \
-                 或 https://microsoftedge.microsoft.com/addons/detail/名稱/擴充功能ID。"
+                "看不出扩展程序 ID。请粘贴商店页面的网址，例如 https://chromewebstore.google.com/detail/名称/扩展程序ID \
+                 或 https://microsoftedge.microsoft.com/addons/detail/名称/扩展程序ID。"
                     .into(),
             );
             return;
@@ -2397,7 +2397,7 @@ impl App {
         }
         self.extension_installing = true;
         self.ui.set_extension_installing(true);
-        self.ui.set_extensions_message(format!("正在下載 {id}…").into());
+        self.ui.set_extensions_message(format!("正在下载 {id}…").into());
 
         let dir = self.paths.extensions_dir();
         std::thread::spawn(move || {
@@ -2414,7 +2414,7 @@ impl App {
             Ok(folder) => folder,
             Err(e) => {
                 log!("store install failed: {e}");
-                self.ui.set_extensions_message(format!("下載失敗：{e}").into());
+                self.ui.set_extensions_message(format!("下载失败：{e}").into());
                 return;
             }
         };
@@ -2425,10 +2425,10 @@ impl App {
         // here or, without a profile yet, at the next sync.
         self.installed_extensions.remove(&folder);
         let Some(profile) = self.any_profile() else {
-            self.ui.set_extensions_message(format!("已下載「{name}」，但 WebView2 尚未就緒，請稍候按「重新載入」。").into());
+            self.ui.set_extensions_message(format!("已下载「{name}」，但 WebView2 尚未就绪，请稍候按「重新加载」。").into());
             return;
         };
-        self.ui.set_extensions_message(format!("已下載「{name}」，正在安裝…").into());
+        self.ui.set_extensions_message(format!("已下载「{name}」，正在安装…").into());
         webview::add_extension(&profile, &path, move |result| {
             post(Event::ExtensionInstalled { folder, result });
         });
@@ -2455,7 +2455,7 @@ impl App {
         }
         self.update_checking = true;
         self.ui.set_update_checking(true);
-        self.ui.set_update_status("正在檢查…".into());
+        self.ui.set_update_status("正在检查…".into());
         let root = self.paths.root.clone();
         std::thread::spawn(move || {
             let report = |step: UpdateStep| {
@@ -2472,7 +2472,7 @@ impl App {
                         }
                         Err(e) => {
                             log!("update download failed: {e}");
-                            report(UpdateStep::Failed(format!("下載失敗：{e}")));
+                            report(UpdateStep::Failed(format!("下载失败：{e}")));
                         }
                     }
                 }
@@ -2482,7 +2482,7 @@ impl App {
                 }
                 Err(e) => {
                     log!("update check failed: {e}");
-                    report(UpdateStep::Failed(format!("檢查失敗：{e}")));
+                    report(UpdateStep::Failed(format!("检查失败：{e}")));
                 }
             }
         });
@@ -2491,14 +2491,14 @@ impl App {
     fn on_update(&mut self, step: UpdateStep) {
         let status = match step {
             UpdateStep::Downloading(version) => {
-                self.ui.set_update_status(format!("正在下載 {version}…").into());
+                self.ui.set_update_status(format!("正在下载 {version}…").into());
                 return;
             }
             UpdateStep::Ready(version) => {
-                self.ui.set_notice(format!("已下載新版 {version}，重新啟動 LiteBrowser 即可更新。").into());
+                self.ui.set_notice(format!("已下载新版 {version}，重新启动 LiteBrowser 即可更新。").into());
                 self.ui.set_update_ready(true);
                 self.ui.set_update_downloaded(version.clone().into());
-                format!("已下載 {version}，重新啟動即可更新")
+                format!("已下载 {version}，重新启动即可更新")
             }
             UpdateStep::UpToDate => "已是最新版本".to_string(),
             UpdateStep::Failed(e) => e,
@@ -2660,10 +2660,10 @@ impl App {
 
     fn refresh_status(&self) {
         let resident = self.tabs.iter().filter(|t| t.residency() != Residency::Discarded).count();
-        let mut status = format!("分頁 {}（保留網頁 {}）", self.tabs.len(), resident);
+        let mut status = format!("标签页 {}（保留网页 {}）", self.tabs.len(), resident);
         let blocked = webview::blocked_requests();
         if blocked > 0 {
-            status.push_str(&format!(" · 已封鎖 {blocked} 個請求"));
+            status.push_str(&format!(" · 已拦截 {blocked} 个请求"));
         }
         if !self.status_message.is_empty() {
             status.push_str(" · ");
@@ -2673,9 +2673,9 @@ impl App {
 
         if self.usage.bytes > 0 {
             let mb = self.usage.bytes / (1024 * 1024);
-            let mut text = format!("記憶體 {mb} MB / {} MB（{} 個程序）", self.cfg.memory_budget_mb, self.usage.processes);
+            let mut text = format!("内存 {mb} MB / {} MB（{} 个进程）", self.cfg.memory_budget_mb, self.usage.processes);
             if self.system_memory_free > 0 {
-                text.push_str(&format!("　系統剩餘 {} MB", self.system_memory_free / (1024 * 1024)));
+                text.push_str(&format!("　系统剩余 {} MB", self.system_memory_free / (1024 * 1024)));
             }
             self.ui.set_memory_text(text.into());
             self.ui.set_memory_over(mb > self.cfg.memory_budget_mb);
@@ -2716,7 +2716,7 @@ impl App {
         self.ui.set_other_folder(if other { OTHER_FOLDER.into() } else { SharedString::new() });
     }
 
-    /// The bookmarks bar's chips in order: the top level, minus 其他書籤, which has its own place
+    /// The bookmarks bar's chips in order: the top level, minus 其他书签, which has its own place
     /// at the bar's right end.
     fn bar_entries(&self) -> Vec<FolderEntry> {
         let mut entries = self.bookmarks.folder_entries("");
@@ -2789,26 +2789,26 @@ impl App {
         let (id, releasable) = (tab.id, idx != self.active && tab.view.is_some() && !tab.creating);
         // The size the measurement put on this tab, so the user can see what releasing it buys.
         let release = match (tab.bytes >> 20, tab.unsaved) {
-            (0, false) => "釋放分頁".to_string(),
-            (0, true) => "釋放分頁（有未送出的輸入）".to_string(),
-            (mb, false) => format!("釋放分頁（目前 {mb} MB）"),
-            (mb, true) => format!("釋放分頁（目前 {mb} MB，有未送出的輸入）"),
+            (0, false) => "释放标签页".to_string(),
+            (0, true) => "释放标签页（有未提交的输入）".to_string(),
+            (mb, false) => format!("释放标签页（目前 {mb} MB）"),
+            (mb, true) => format!("释放标签页（目前 {mb} MB，有未提交的输入）"),
         };
         let menu = vec![
-            MenuItem::entry(1, if pinned { "取消釘選" } else { "釘選分頁" }),
-            MenuItem::entry(2, "複製分頁"),
-            MenuItem::entry(10, "開新無痕分頁"),
-            MenuItem::entry(3, "重新載入"),
-            MenuItem::entry(12, if tab.muted { "取消分頁靜音" } else { "將分頁靜音" }),
+            MenuItem::entry(1, if pinned { "取消固定" } else { "固定标签页" }),
+            MenuItem::entry(2, "复制标签页"),
+            MenuItem::entry(10, "开新无痕标签页"),
+            MenuItem::entry(3, "重新加载"),
+            MenuItem::entry(12, if tab.muted { "取消标签页静音" } else { "将标签页静音" }),
             if releasable { MenuItem::entry(11, release) } else { MenuItem::disabled(release) },
             MenuItem::Separator,
             MenuItem::entry(4, "往左移"),
             MenuItem::entry(5, "往右移"),
             MenuItem::Separator,
-            MenuItem::entry(6, "關閉分頁"),
-            if self.tabs.len() > 1 { MenuItem::entry(7, "關閉其他分頁") } else { MenuItem::disabled("關閉其他分頁") },
-            MenuItem::entry(8, "關閉右側分頁"),
-            if self.closed.is_empty() { MenuItem::disabled("重新開啟關閉的分頁") } else { MenuItem::entry(9, "重新開啟關閉的分頁") },
+            MenuItem::entry(6, "关闭标签页"),
+            if self.tabs.len() > 1 { MenuItem::entry(7, "关闭其他标签页") } else { MenuItem::disabled("关闭其他标签页") },
+            MenuItem::entry(8, "关闭右侧标签页"),
+            if self.closed.is_empty() { MenuItem::disabled("重新打开关闭的标签页") } else { MenuItem::entry(9, "重新打开关闭的标签页") },
         ];
         match platform::popup_menu(&menu) {
             1 => self.toggle_pin(idx),
@@ -2849,13 +2849,13 @@ impl App {
     fn bookmark_menu(&mut self, idx: usize) {
         let Some(url) = self.bookmarks.items().get(idx).map(|b| b.url.clone()) else { return };
         let menu = vec![
-            MenuItem::entry(1, "開啟"),
-            MenuItem::entry(2, "在新分頁中開啟"),
+            MenuItem::entry(1, "打开"),
+            MenuItem::entry(2, "在新标签页中打开"),
             MenuItem::Separator,
-            MenuItem::entry(3, "編輯…"),
-            MenuItem::entry(4, "刪除"),
+            MenuItem::entry(3, "编辑…"),
+            MenuItem::entry(4, "删除"),
             MenuItem::Separator,
-            MenuItem::entry(5, "書籤列依名稱排序"),
+            MenuItem::entry(5, "书签栏依名称排序"),
         ];
         match platform::popup_menu(&menu) {
             1 => self.open_url(url),
@@ -2870,7 +2870,7 @@ impl App {
     /// A bookmarks-bar folder's right-click menu.
     fn bookmark_folder_context_menu(&mut self, path: &str) {
         let name = path.rsplit('/').next().unwrap_or(path);
-        let menu = vec![MenuItem::entry(1, format!("「{name}」依名稱排序")), MenuItem::entry(2, "書籤列依名稱排序")];
+        let menu = vec![MenuItem::entry(1, format!("「{name}」依名称排序")), MenuItem::entry(2, "书签栏依名称排序")];
         match platform::popup_menu(&menu) {
             1 => self.sort_bookmarks(path),
             2 => self.sort_bookmarks(""),
@@ -2884,7 +2884,7 @@ impl App {
         self.refresh_bookmarks();
     }
 
-    /// Moves a bookmarks-bar chip into the gap `to` (0 = before the first chip). 其他書籤 is not
+    /// Moves a bookmarks-bar chip into the gap `to` (0 = before the first chip). 其他书签 is not
     /// on the bar's list but keeps its own place among the top-level entries.
     fn move_bar_item(&mut self, from: usize, to: usize) {
         let mut bar = self.bar_entries();
@@ -3115,7 +3115,7 @@ impl App {
             .filter(|&i| i < self.import_profiles.len())
             .collect();
         if selected.is_empty() {
-            self.ui.set_import_message("請先勾選至少一個設定檔。".into());
+            self.ui.set_import_message("请先勾选至少一个配置文件。".into());
             return;
         }
         let what = import::Selection { bookmarks: want_bookmarks, history: want_history };
@@ -3156,7 +3156,7 @@ impl App {
         self.history.save_if_dirty();
         self.refresh_bookmarks();
         self.refresh_top_sites();
-        let mut msg = format!("已匯入 {n_bm} 個書籤、{n_hist} 筆歷史紀錄。");
+        let mut msg = format!("已导入 {n_bm} 个书签、{n_hist} 笔历史记录。");
         if !errors.is_empty() {
             msg.push('\n');
             msg.push_str(&errors.join("\n"));
@@ -3175,10 +3175,10 @@ impl App {
                 pending.add_csv(path);
                 let _ = pending.save(&pending_path);
                 self.ui.set_import_message(
-                    format!("已排入 {} 筆密碼，請重新啟動 LiteBrowser 以完成匯入。", logins.len()).into(),
+                    format!("已排入 {} 笔密码，请重新启动 LiteBrowser 以完成导入。", logins.len()).into(),
                 );
             }
-            Err(e) => self.ui.set_import_message(format!("讀取 CSV 失敗：{e}").into()),
+            Err(e) => self.ui.set_import_message(format!("读取 CSV 失败：{e}").into()),
         }
     }
 
@@ -3200,7 +3200,7 @@ impl App {
                 Ok(logins) => logins,
                 Err(e) => {
                     log!("cannot read saved passwords: {e}");
-                    self.ui.set_passwords_message("無法讀取密碼資料庫，請稍後再試。".into());
+                    self.ui.set_passwords_message("无法读取密码数据库，请稍后再试。".into());
                     Vec::new()
                 }
             }
@@ -3258,7 +3258,7 @@ impl App {
         if data.revealed {
             data.password = SharedString::new();
         } else {
-            data.password = self.decrypt_password(id).unwrap_or_else(|| "（無法解密）".into()).into();
+            data.password = self.decrypt_password(id).unwrap_or_else(|| "（无法解密）".into()).into();
         }
         data.revealed = !data.revealed;
         self.models.passwords.set_row_data(row, data);
@@ -3267,9 +3267,9 @@ impl App {
     fn copy_password(&mut self, id: usize) {
         let Some(hwnd) = self.hwnd else { return };
         match self.decrypt_password(id) {
-            Some(password) if platform::copy_secret_to_clipboard(hwnd, &password) => self.set_status("已複製密碼"),
-            Some(_) => self.set_status("無法存取剪貼簿，請再試一次"),
-            None => self.set_status("無法解密這個密碼"),
+            Some(password) if platform::copy_secret_to_clipboard(hwnd, &password) => self.set_status("已复制密码"),
+            Some(_) => self.set_status("无法访问剪贴板，请再试一次"),
+            None => self.set_status("无法解密这个密码"),
         }
     }
 
@@ -3279,8 +3279,8 @@ impl App {
     /// Resolves an optional tab id to an index, defaulting to the active tab.
     fn mcp_tab_index(&self, tab: Option<TabId>) -> Result<usize, String> {
         match tab {
-            Some(id) => self.index_of(id).ok_or_else(|| format!("找不到分頁 {id}")),
-            None => (!self.tabs.is_empty()).then_some(self.active).ok_or_else(|| "沒有開啟的分頁".to_string()),
+            Some(id) => self.index_of(id).ok_or_else(|| format!("找不到标签页 {id}")),
+            None => (!self.tabs.is_empty()).then_some(self.active).ok_or_else(|| "没有打开的标签页".to_string()),
         }
     }
 
@@ -3288,12 +3288,12 @@ impl App {
     fn mcp_live_view(&mut self, idx: usize) -> Result<&WebView, String> {
         if self.tabs[idx].view.is_none() {
             if page_of(&self.tabs[idx].url) != Page::Web {
-                return Err("這個分頁沒有網頁".into());
+                return Err("这个标签页没有网页".into());
             }
             self.ensure_view(idx);
-            return Err("分頁正在重新載入，請稍候再試一次".into());
+            return Err("标签页正在重新加载，请稍候再试一次".into());
         }
-        self.tabs[idx].view.as_ref().ok_or_else(|| "分頁沒有網頁".to_string())
+        self.tabs[idx].view.as_ref().ok_or_else(|| "标签页没有网页".to_string())
     }
 
     fn run_mcp_call(&mut self, call: mcp::Call, answer: McpAnswer) {
@@ -3342,18 +3342,18 @@ impl App {
                     self.close_tab(idx);
                     reply(&answer, Ok(serde_json::json!({ "closed": tab })));
                 }
-                None => reply(&answer, Err(format!("找不到分頁 {tab}"))),
+                None => reply(&answer, Err(format!("找不到标签页 {tab}"))),
             },
             Call::ActivateTab { tab } => match self.index_of(tab) {
                 Some(idx) => {
                     self.activate(idx);
                     reply(&answer, Ok(serde_json::json!({ "active": tab })));
                 }
-                None => reply(&answer, Err(format!("找不到分頁 {tab}"))),
+                None => reply(&answer, Err(format!("找不到标签页 {tab}"))),
             },
             Call::Navigate { tab, url } => {
                 let Some(url) = url_input::to_url(&url, &self.cfg.search_url) else {
-                    reply(&answer, Err("網址是空的".into()));
+                    reply(&answer, Err("网址是空的".into()));
                     return;
                 };
                 match self.mcp_tab_index(tab) {
@@ -3396,7 +3396,7 @@ impl App {
                     if idx == self.active && self.web_shown() {
                         Ok(idx)
                     } else {
-                        Err("只能截取畫面上正在顯示的分頁；請先用 activate_tab 切換過去".to_string())
+                        Err("只能截取画面上正在显示的标签页；请先用 activate_tab 切换过去".to_string())
                     }
                 };
                 match self.mcp_tab_index(tab).and_then(shown).and_then(|idx| self.mcp_live_view(idx)) {
@@ -3454,7 +3454,7 @@ impl App {
                     self.open_devtools();
                 }
             }
-            _ => self.set_status("請先開啟網頁再使用開發人員工具"),
+            _ => self.set_status("请先打开网页再使用开发者工具"),
         }
     }
 
@@ -3499,10 +3499,10 @@ impl App {
     fn devtools_frontend_url(&self, page_url: &str) -> Result<String, String> {
         let port = devtools::read_active_port(&self.paths.webview_data().join("EBWebView"))
             .or_else(|| devtools::read_active_port(&self.paths.webview_data()))
-            .ok_or("找不到 DevTools 連接埠")?;
+            .ok_or("找不到 DevTools 端口")?;
         let targets = devtools::fetch_targets(port)?;
-        let target = devtools::pick_target(&targets, page_url).ok_or("找不到可偵錯的網頁")?;
-        devtools::frontend_url(port, target).ok_or_else(|| "無法組出 DevTools 網址".to_string())
+        let target = devtools::pick_target(&targets, page_url).ok_or("找不到可调试的网页")?;
+        devtools::frontend_url(port, target).ok_or_else(|| "无法组出 DevTools 网址".to_string())
     }
 
     fn on_devtools_view_created(&mut self, result: Result<ICoreWebView2Controller, String>) {
@@ -3540,28 +3540,28 @@ impl App {
     fn main_menu(&mut self, x: f32, y: f32) {
         let bar = self.cfg.show_bookmarks_bar;
         let menu = vec![
-            MenuItem::entry(1, "新分頁\tCtrl+T"),
-            MenuItem::entry(2, "新無痕分頁\tCtrl+Shift+N"),
+            MenuItem::entry(1, "新标签页\tCtrl+T"),
+            MenuItem::entry(2, "新无痕标签页\tCtrl+Shift+N"),
             MenuItem::Separator,
-            MenuItem::entry(3, "歷史紀錄\tCtrl+H"),
-            MenuItem::entry(4, "下載\tCtrl+J"),
-            MenuItem::entry(5, "書籤\tCtrl+Shift+O"),
-            MenuItem::Entry { id: 6, label: "顯示書籤列".into(), checked: bar, enabled: true, icon: None },
+            MenuItem::entry(3, "历史记录\tCtrl+H"),
+            MenuItem::entry(4, "下载\tCtrl+J"),
+            MenuItem::entry(5, "书签\tCtrl+Shift+O"),
+            MenuItem::Entry { id: 6, label: "显示书签栏".into(), checked: bar, enabled: true, icon: None },
             if self.closed.is_empty() {
-                MenuItem::disabled("重新開啟關閉的分頁\tCtrl+Shift+T")
+                MenuItem::disabled("重新打开关闭的标签页\tCtrl+Shift+T")
             } else {
-                MenuItem::entry(7, "重新開啟關閉的分頁\tCtrl+Shift+T")
+                MenuItem::entry(7, "重新打开关闭的标签页\tCtrl+Shift+T")
             },
             MenuItem::Separator,
-            MenuItem::entry(8, "全螢幕\tF11"),
-            MenuItem::entry(9, "開發人員工具\tF12"),
+            MenuItem::entry(8, "全屏\tF11"),
+            MenuItem::entry(9, "开发者工具\tF12"),
             MenuItem::Separator,
-            MenuItem::entry(14, "密碼"),
-            MenuItem::entry(10, "擴充功能"),
-            MenuItem::entry(11, "從其他瀏覽器匯入…"),
-            MenuItem::entry(12, "設定"),
+            MenuItem::entry(14, "密码"),
+            MenuItem::entry(10, "扩展程序"),
+            MenuItem::entry(11, "从其他浏览器导入…"),
+            MenuItem::entry(12, "设置"),
             MenuItem::Separator,
-            MenuItem::entry(13, "結束"),
+            MenuItem::entry(13, "结束"),
         ];
         let scale = self.ui.window().scale_factor();
         match platform::popup_menu_below(&menu, (x * scale).round() as i32, (y * scale).round() as i32, true) {
@@ -3581,7 +3581,7 @@ impl App {
             10 => self.show_page(Page::Extensions),
             11 => self.show_page(Page::Import),
             12 => self.show_page(Page::Settings),
-            13 => self.quit("結束 in the menu"),
+            13 => self.quit("结束 in the menu"),
             14 => self.show_page(Page::Passwords),
             _ => {}
         }
@@ -3590,13 +3590,13 @@ impl App {
     /// The omnibox's edit menu, native so it is not hidden under the WebView like a Slint popup.
     fn address_menu(&mut self) {
         let menu = vec![
-            MenuItem::entry(1, "復原"),
+            MenuItem::entry(1, "复原"),
             MenuItem::Separator,
-            MenuItem::entry(2, "剪下"),
-            MenuItem::entry(3, "複製"),
-            MenuItem::entry(4, "貼上"),
+            MenuItem::entry(2, "剪切"),
+            MenuItem::entry(3, "复制"),
+            MenuItem::entry(4, "粘贴"),
             MenuItem::Separator,
-            MenuItem::entry(5, "全選"),
+            MenuItem::entry(5, "全选"),
         ];
         // A right click no longer takes the focus from the page (win.rs), and pasting into the
         // bar must leave the keyboard there.

@@ -60,7 +60,7 @@ impl Profile {
 pub struct ImportedBookmark {
     pub title: String,
     pub url: String,
-    /// "" = top level; otherwise a path like "書籤列/工作".
+    /// "" = top level; otherwise a path like "书签栏/工作".
     pub folder: String,
 }
 
@@ -152,7 +152,7 @@ pub(crate) fn copy_db(src: &Path, scratch: &Path, name: &str) -> Result<PathBuf,
     }
     std::fs::create_dir_all(scratch).map_err(|e| e.to_string())?;
     let dst = scratch.join(name);
-    std::fs::copy(src, &dst).map_err(|e| format!("無法讀取 {}（請先關閉該瀏覽器）：{e}", src.display()))?;
+    std::fs::copy(src, &dst).map_err(|e| format!("无法读取 {}（请先关闭该浏览器）：{e}", src.display()))?;
     for suffix in ["-wal", "-journal"] {
         let side = PathBuf::from(format!("{}{suffix}", src.display()));
         let side_dst = PathBuf::from(format!("{}{suffix}", dst.display()));
@@ -165,7 +165,7 @@ pub(crate) fn copy_db(src: &Path, scratch: &Path, name: &str) -> Result<PathBuf,
 }
 
 pub(crate) fn open_db(path: &Path) -> Result<rusqlite::Connection, String> {
-    rusqlite::Connection::open(path).map_err(|e| format!("無法開啟 {}：{e}", path.display()))
+    rusqlite::Connection::open(path).map_err(|e| format!("无法打开 {}：{e}", path.display()))
 }
 
 // ---------------------------------------------------------------------------------------------

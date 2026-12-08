@@ -32,7 +32,7 @@ pub struct Bookmark {
     pub url: String,
     #[serde(default)]
     pub added: u64,
-    /// Folder path like "工作/專案"; "" = directly on the bookmarks bar. A folder exists while
+    /// Folder path like "工作/项目"; "" = directly on the bookmarks bar. A folder exists while
     /// it holds a bookmark, so there is nothing else to store for it.
     #[serde(default)]
     pub folder: String,
@@ -49,7 +49,7 @@ pub enum FolderEntry {
 
 /// Where imports file what lived outside the source browser's bar. Like Chrome's "Other
 /// bookmarks", the bookmarks bar keeps it at its right end.
-pub const OTHER_FOLDER: &str = "其他書籤";
+pub const OTHER_FOLDER: &str = "其他书签";
 
 /// "a / b/" → "a/b".
 fn normalize_folder(folder: &str) -> String {
@@ -64,7 +64,16 @@ pub struct Bookmarks {
 
 impl Bookmarks {
     pub fn load(path: &Path) -> Self {
-        Self { items: load_json(path), path: path.to_path_buf(), dirty: false }
+        let mut items: Vec<Bookmark> = load_json(path);
+        let mut dirty = false;
+        for bookmark in &mut items {
+            let suffix = bookmark.folder.strip_prefix("其他書籤").filter(|rest| rest.is_empty() || rest.starts_with('/'));
+            if let Some(suffix) = suffix {
+                bookmark.folder = format!("{OTHER_FOLDER}{suffix}");
+                dirty = true;
+            }
+        }
+        Self { items, path: path.to_path_buf(), dirty }
     }
 
     pub fn items(&self) -> &[Bookmark] {
@@ -324,7 +333,7 @@ pub fn suggestions(
         let is_search = target == search_url.replace("{}", &crate::url_input::encode_query(query.trim()));
         out.push(Suggestion {
             kind: if is_search { SuggestionKind::Search } else { SuggestionKind::Url },
-            title: if is_search { format!("搜尋「{}」", query.trim()) } else { target.clone() },
+            title: if is_search { format!("搜索「{}」", query.trim()) } else { target.clone() },
             url: target,
         });
     } else {
@@ -438,13 +447,13 @@ impl Session {
     }
 }
 
-/// "3 分鐘前" style relative time.
+/// "3 分钟前" style relative time.
 pub fn relative_time(then: u64, now: u64) -> String {
     let d = now.saturating_sub(then);
     match d {
-        0..=59 => "剛剛".into(),
-        60..=3599 => format!("{} 分鐘前", d / 60),
-        3600..=86_399 => format!("{} 小時前", d / 3600),
+        0..=59 => "刚刚".into(),
+        60..=3599 => format!("{} 分钟前", d / 60),
+        3600..=86_399 => format!("{} 小时前", d / 3600),
         _ => format!("{} 天前", d / 86_400),
     }
 }
@@ -458,6 +467,22 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         dir
+    }
+
+    #[test]
+    fn migrates_legacy_other_bookmarks_folder_without_touching_similar_names() {
+        let dir = temp_dir("legacy-other-folder");
+        let path = dir.join("bookmarks.json");
+        let records = vec![
+            Bookmark { title: "a".into(), url: "https://a.test".into(), added: 0, folder: "其他書籤/子目录".into() },
+            Bookmark { title: "b".into(), url: "https://b.test".into(), added: 0, folder: "其他書籤备份".into() },
+        ];
+        save_json(&path, &records).unwrap();
+        let mut bookmarks = Bookmarks::load(&path);
+        assert_eq!(bookmarks.items()[0].folder, "其他书签/子目录");
+        assert_eq!(bookmarks.items()[1].folder, "其他書籤备份");
+        bookmarks.save_if_dirty();
+        assert_eq!(Bookmarks::load(&path).items()[0].folder, "其他书签/子目录");
     }
 
     #[test]
@@ -662,7 +687,7 @@ mod tests {
 
     #[test]
     fn relative_times() {
-        assert_eq!(relative_time(100, 130), "剛剛");
-        assert_eq!(relative_time(0, 7200), "2 小時前");
+        assert_eq!(relative_time(100, 130), "刚刚");
+        assert_eq!(relative_time(0, 7200), "2 小时前");
     }
 }

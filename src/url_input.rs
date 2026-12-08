@@ -119,7 +119,7 @@ pub fn host_of(url: &str) -> Option<String> {
 }
 
 /// The search box's placeholder, naming the engine `search_url` points at like Chrome's
-/// "搜尋 Google 或輸入網址". An engine we don't know by name is left unnamed.
+/// "搜索 Google 或输入网址". An engine we don't know by name is left unnamed.
 pub fn search_hint(search_url: &str) -> String {
     const ENGINES: &[(&str, &str)] =
         &[("google", "Google"), ("bing", "Bing"), ("duckduckgo", "DuckDuckGo"), ("yahoo", "Yahoo"), ("ecosia", "Ecosia")];
@@ -127,8 +127,8 @@ pub fn search_hint(search_url: &str) -> String {
     // The engine is the label before the public suffix: www.google.com.tw → google.
     let name = ENGINES.iter().find(|(label, _)| host.split('.').any(|part| part == *label)).map(|e| e.1);
     match name {
-        Some(name) => format!("搜尋 {name} 或輸入網址"),
-        None => "搜尋或輸入網址".into(),
+        Some(name) => format!("搜索 {name} 或输入网址"),
+        None => "搜索或输入网址".into(),
     }
 }
 
@@ -212,12 +212,12 @@ mod tests {
 
     #[test]
     fn search_hint_names_known_engines_only() {
-        assert_eq!(search_hint(S), "搜尋 Google 或輸入網址");
-        assert_eq!(search_hint("https://www.google.com.tw/search?q={}"), "搜尋 Google 或輸入網址");
-        assert_eq!(search_hint("https://duckduckgo.com/?q={}"), "搜尋 DuckDuckGo 或輸入網址");
+        assert_eq!(search_hint(S), "搜索 Google 或输入网址");
+        assert_eq!(search_hint("https://www.google.com.tw/search?q={}"), "搜索 Google 或输入网址");
+        assert_eq!(search_hint("https://duckduckgo.com/?q={}"), "搜索 DuckDuckGo 或输入网址");
         // A host that merely contains a name is not that engine.
-        assert_eq!(search_hint("https://notgoogle.example/?q={}"), "搜尋或輸入網址");
-        assert_eq!(search_hint("https://search.internal.corp/?q={}"), "搜尋或輸入網址");
+        assert_eq!(search_hint("https://notgoogle.example/?q={}"), "搜索或输入网址");
+        assert_eq!(search_hint("https://search.internal.corp/?q={}"), "搜索或输入网址");
     }
 
     #[test]
